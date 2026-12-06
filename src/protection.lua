@@ -104,7 +104,7 @@ function P:onBlockBreak(event)
   -- La baguette de sélection : clic gauche = premier coin
   if selection.est_baguette(joueur) then
     event:cancel()
-    selection.coin(joueur, 1, bloc:getX(), bloc:getY(), bloc:getZ())
+    selection.coin(joueur, 1, bloc:getX(), bloc:getY(), bloc:getZ(), true)
     return
   end
   garder(event, "cassage", monde_de(bloc, joueur:getWorld()), bloc:getX(), bloc:getY(), bloc:getZ(), joueur)
@@ -126,7 +126,7 @@ function P:onPlayerInteract(event)
   -- Clic droit avec la baguette : second coin
   if selection.est_baguette(joueur) then
     event:cancel()
-    selection.coin(joueur, 2, x, y, z)
+    selection.coin(joueur, 2, x, y, z, true)
     return
   end
   local monde = monde_de(bloc, joueur:getWorld())

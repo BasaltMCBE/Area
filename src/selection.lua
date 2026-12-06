@@ -12,7 +12,8 @@ function S.est_baguette(joueur)
     and joueur:hasPermission("area.gerer")
 end
 
-function S.coin(joueur, n, x, y, z)
+-- `baguette` : choisi à la baguette (un clic maintenu ne compte qu'une fois)
+function S.coin(joueur, n, x, y, z, baguette)
   local cle = joueur:getName():lower()
   local sel = coins[cle]
   local monde = joueur:getWorld()
@@ -21,7 +22,15 @@ function S.coin(joueur, n, x, y, z)
     sel = { monde = monde }
     coins[cle] = sel
   end
-  sel[n] = { x = math.floor(x), y = math.floor(y), z = math.floor(z) }
+  x, y, z = math.floor(x), math.floor(y), math.floor(z)
+  -- Clic maintenu : le jeu répète le clic à chaque tick. Le même coin sur le même bloc
+  -- ne compte qu'une fois (sauf après 2 secondes, pour remontrer la sélection)
+  local avant, maintenant = sel[n], server.millis()
+  if baguette and avant and avant.x == x and avant.y == y and avant.z == z and maintenant - (avant.t or 0) < 2000 then
+    avant.t = maintenant
+    return
+  end
+  sel[n] = { x = x, y = y, z = z, t = maintenant }
   local texte = string.format("§aCoin %d : %d %d %d", n, sel[n].x, sel[n].y, sel[n].z)
   local a, b = sel[1], sel[2]
   if a and b then
