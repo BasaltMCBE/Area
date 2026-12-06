@@ -1,5 +1,6 @@
 -- Les deux coins choisis par chaque joueur (baguette ou /area pos1, /area pos2).
 local config = require("config")
+local affichage = require("affichage")
 
 local S = {}
 local coins = {}   -- pseudo en minuscules -> { monde, [1] = { x, y, z }, [2] = { x, y, z } }
@@ -28,6 +29,26 @@ function S.coin(joueur, n, x, y, z)
     texte = texte .. string.format(" §7(%d blocs, /area creer <nom>)", taille)
   end
   joueur:sendMessage(texte)
+  S.montrer(joueur)
+end
+
+-- Montre la sélection : le cuboïde entre les deux coins, ou le seul coin choisi.
+-- Faux s'il n'y a rien à montrer.
+function S.montrer(joueur)
+  local sel = coins[joueur:getName():lower()]
+  if not sel or sel.monde:lower() ~= joueur:getWorld():lower() then return false end
+  local a, b = sel[1], sel[2]
+  if a and b then
+    affichage.montrer(joueur, affichage.boite(
+      { x = math.min(a.x, b.x), y = math.min(a.y, b.y), z = math.min(a.z, b.z) },
+      { x = math.max(a.x, b.x), y = math.max(a.y, b.y), z = math.max(a.z, b.z) }), 10)
+  elseif a or b then
+    local c = a or b
+    affichage.montrer(joueur, affichage.boite(c, c), 10)
+  else
+    return false
+  end
+  return true
 end
 
 -- Monde, min et max de la sélection, ou nil

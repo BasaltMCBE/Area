@@ -4,6 +4,7 @@ local flags = require("flags")
 local config = require("config")
 local selection = require("selection")
 local protection = require("protection")
+local affichage = require("affichage")
 
 local function dire(joueur, texte)
   if joueur then joueur:sendMessage(texte) else server.log((texte:gsub("§.", ""))) end
@@ -58,6 +59,7 @@ local function creee(joueur, z)
     if z.flags[f[1]] == false then refus[#refus + 1] = f[1] end
   end
   dire(joueur, "§aZone " .. z.nom .. " créée dans " .. z.monde .. " : " .. zones.forme(z) .. ".")
+  if joueur and z.forme ~= "monde" then affichage.montrer(joueur, affichage.contour(z), 10) end
   dire(joueur, "§7Refusé : " .. (#refus > 0 and table.concat(refus, ", ") or "rien") .. ". Réglez avec /area flag " .. z.nom .. " <flag> <on|off>.")
 end
 
@@ -72,6 +74,21 @@ end
 function actions.pos2(joueur, args)
   if not joueur then return dire(joueur, "À utiliser en jeu.") end
   selection.coin(joueur, 2, point(args, 1, joueur))
+end
+
+aide[#aide + 1] = "baguette §7: donne la baguette de sélection (clic gauche = coin 1, clic droit = coin 2)"
+function actions.baguette(joueur)
+  if not joueur then return dire(joueur, "À utiliser en jeu.") end
+  joueur:give(config.baguette, 1, { name = "§6Baguette Area", lore = { "§7Clic gauche : coin 1", "§7Clic droit : coin 2" } })
+  dire(joueur, "§aBaguette donnée : clic gauche sur un bloc = coin 1, clic droit = coin 2, puis /area creer <nom>.")
+end
+
+aide[#aide + 1] = "selection §7: montre les coins choisis (et le cuboïde entre eux) pendant 10 secondes"
+function actions.selection(joueur)
+  if not joueur then return dire(joueur, "À utiliser en jeu.") end
+  if not selection.montrer(joueur) then
+    dire(joueur, "§7Aucun coin choisi : /area pos1 et /area pos2, ou la baguette (" .. config.baguette .. ").")
+  end
 end
 
 aide[#aide + 1] = "creer <nom> §7: cuboïde entre les deux coins choisis"
@@ -282,29 +299,6 @@ function actions.tp(joueur, args)
   end
 end
 
--- Points du contour d'une zone, pour les particules (2 000 au plus)
-local function contour(z)
-  local pts = {}
-  local function ajout(x, y, zz) if #pts < 2000 then pts[#pts + 1] = { x, y, zz } end end
-  if z.forme == "cuboide" then
-    local a, b = z.min, { x = z.max.x + 1, y = z.max.y + 1, z = z.max.z + 1 }
-    local pas = math.max(1, math.floor(math.max(b.x - a.x, b.y - a.y, b.z - a.z) / 40))
-    for x = a.x, b.x, pas do for _, y in ipairs({ a.y, b.y }) do for _, zz in ipairs({ a.z, b.z }) do ajout(x, y, zz) end end end
-    for y = a.y, b.y, pas do for _, x in ipairs({ a.x, b.x }) do for _, zz in ipairs({ a.z, b.z }) do ajout(x, y, zz) end end end
-    for zz = a.z, b.z, pas do for _, x in ipairs({ a.x, b.x }) do for _, y in ipairs({ a.y, b.y }) do ajout(x, y, zz) end end end
-  elseif z.forme == "sphere" then
-    local cx, cy, cz, r = z.centre.x + 0.5, z.centre.y + 0.5, z.centre.z + 0.5, z.rayon
-    local n = math.min(120, math.max(24, math.floor(r * 6)))
-    for i = 0, n - 1 do
-      local a = i / n * 2 * math.pi
-      ajout(cx + r * math.cos(a), cy, cz + r * math.sin(a))
-      ajout(cx + r * math.cos(a), cy + r * math.sin(a), cz)
-      ajout(cx, cy + r * math.cos(a), cz + r * math.sin(a))
-    end
-  end
-  return pts
-end
-
 aide[#aide + 1] = "voir [nom] §7: montre le contour d'une zone pendant 10 secondes"
 function actions.voir(joueur, args)
   if not joueur then return dire(joueur, "À utiliser en jeu.") end
@@ -318,13 +312,7 @@ function actions.voir(joueur, args)
   end
   if not z then return end
   if z.forme == "monde" then return dire(joueur, "§7" .. z.nom .. " couvre tout le monde " .. z.monde .. ".") end
-  local pts, fois = contour(z), 0
-  local tache
-  tache = server.getScheduler():scheduleRepeatingTask(function()
-    fois = fois + 1
-    if fois > 10 or not joueur:isOnline() then return tache:cancel() end
-    for _, p in ipairs(pts) do joueur:spawnParticle("minecraft:villager_happy", p[1], p[2], p[3]) end
-  end, 20)
+  affichage.montrer(joueur, affichage.contour(z), 10)
   dire(joueur, "§aContour de " .. z.nom .. " affiché 10 secondes.")
 end
 

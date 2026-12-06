@@ -10,6 +10,13 @@ Zones protégées pour [Basalt](https://github.com/BasaltMCBE/basalt) : une **sp
 
 Area demande une version de Basalt dont les blocs connaissent leur monde (`bloc:getWorldName()`) et où `PlayerMoveEvent` et les pistons s'annulent (branche `dev` à partir du 06/12/2026). Sur une version plus ancienne il marche aussi, sans le flag `pistons`, et tout se passe dans le monde principal pour les événements sans joueur (feu, eau, feuilles).
 
+## Choisir une zone
+
+- **Baguette** : `/area baguette` donne une hache en or (réglable : `baguette` dans `config.yml`). Clic gauche sur un bloc = coin 1, clic droit = coin 2 (en survie, le clic gauche ne compte qu'une fois le bloc cassé : prenez `/area pos1`).
+- **Commandes** : `/area pos1` et `/area pos2` prennent le bloc où vous êtes, ou `x y z`.
+- **Voir** : à chaque coin choisi, des particules vertes dessinent la sélection pendant 10 secondes (le cuboïde entier dès qu'il y a deux coins). `/area selection` la remontre. Une zone créée est montrée de la même façon, et `/area voir <nom>` remontre une zone existante (sphères comprises).
+- Dans le jeu, `/area` propose ses actions et leurs arguments pendant la frappe (actions, flags, on/off/defaut, ajouter/retirer…), et `/area aide` les liste avec une phrase chacune.
+
 ## Créer une zone
 
 ```
@@ -73,6 +80,8 @@ Là où plusieurs zones se recouvrent, pour chaque flag, c'est la zone de **prio
 | `/area liste [monde]` | les zones |
 | `/area info [nom]` | les réglages d'une zone, ou de celles où vous êtes |
 | `/area voir [nom]` | montre le contour de la zone pendant 10 secondes |
+| `/area selection` | remontre les coins choisis |
+| `/area baguette` | donne la baguette de sélection |
 | `/area tp <nom>` | va au centre de la zone |
 | `/area message <nom> <accueil\|adieu> [texte]` | texte affiché en entrant ou en sortant |
 | `/area renommer <nom> <nouveau>` | |
